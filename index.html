@@ -2,12 +2,51 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#d7d7db" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Cozy Footsteps" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
     <title>cozy-footsteps</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto:wght@300;400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      window.onerror = function(msg, url, line, col, error) {
+        console.error("Window Error:", msg, error);
+        var div = document.createElement("div");
+        div.style = "position:fixed;top:0;left:0;width:100%;background:#fee2e2;color:#991b1b;padding:24px;font-family:monospace;z-index:999999;white-space:pre-wrap;box-shadow:0 4px 6px rgba(0,0,0,0.1);";
+        div.innerHTML = "<h3>Runtime Error: " + msg + "</h3><p>" + (error && error.stack ? error.stack : (url + ":" + line)) + "</p>";
+        document.body.appendChild(div);
+      };
+      window.onunhandledrejection = function(e) {
+        console.error("Unhandled Rejection:", e.reason);
+        var div = document.createElement("div");
+        div.style = "position:fixed;bottom:0;left:0;width:100%;background:#fef3c7;color:#92400e;padding:24px;font-family:monospace;z-index:999999;white-space:pre-wrap;box-shadow:0 -4px 6px rgba(0,0,0,0.1);";
+        div.innerHTML = "<h3>Unhandled Promise Rejection:</h3><p>" + (e.reason && e.reason.stack ? e.reason.stack : e.reason) + "</p>";
+        document.body.appendChild(div);
+      };
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(console.error);
+        });
+      }
+    </script>
   </body>
 </html>
