@@ -1,0 +1,273 @@
+src/assets/furniture — Asset List
+=================================
+Unique items: 53
+Total files:  212
+
+--- Unique Furniture Items (53) ---
+ 1. armchair
+ 2. armchair_pillows
+ 3. bed_double_A
+ 4. bed_double_B
+ 5. bed_single_A
+ 6. bed_single_B
+ 7. book_set
+ 8. book_single
+ 9. cabinet_medium
+10. cabinet_medium_decorated
+11. cabinet_small
+12. cabinet_small_decorated
+13. cactus_medium_A
+14. cactus_medium_B
+15. cactus_small_A
+16. cactus_small_B
+17. chair_A
+18. chair_A_wood
+19. chair_B
+20. chair_B_wood
+21. chair_C
+22. chair_stool
+23. chair_stool_wood
+24. couch
+25. couch_pillows
+26. lamp_standing
+27. lamp_table
+28. pictureframe_large_A
+29. pictureframe_large_B
+30. pictureframe_medium
+31. pictureframe_small_A
+32. pictureframe_small_B
+33. pictureframe_small_C
+34. pictureframe_standing_A
+35. pictureframe_standing_B
+36. pillow_A
+37. pillow_B
+38. rug_oval_A
+39. rug_oval_B
+40. rug_rectangle_A
+41. rug_rectangle_B
+42. rug_rectangle_stripes_A
+43. rug_rectangle_stripes_B
+44. shelf_A_big
+45. shelf_A_small
+46. shelf_B_large
+47. shelf_B_large_decorated
+48. shelf_B_small
+49. shelf_B_small_decorated
+50. table_low
+51. table_medium
+52. table_medium_long
+53. table_small
+
+--- All Files (212) ---
+armchair_0.png
+armchair_180.png
+armchair_270.png
+armchair_90.png
+armchair_pillows_0.png
+armchair_pillows_180.png
+armchair_pillows_270.png
+armchair_pillows_90.png
+bed_double_A_0.png
+bed_double_A_180.png
+bed_double_A_270.png
+bed_double_A_90.png
+bed_double_B_0.png
+bed_double_B_180.png
+bed_double_B_270.png
+bed_double_B_90.png
+bed_single_A_0.png
+bed_single_A_180.png
+bed_single_A_270.png
+bed_single_A_90.png
+bed_single_B_0.png
+bed_single_B_180.png
+bed_single_B_270.png
+bed_single_B_90.png
+book_set_0.png
+book_set_180.png
+book_set_270.png
+book_set_90.png
+book_single_0.png
+book_single_180.png
+book_single_270.png
+book_single_90.png
+cabinet_medium_0.png
+cabinet_medium_180.png
+cabinet_medium_270.png
+cabinet_medium_90.png
+cabinet_medium_decorated_0.png
+cabinet_medium_decorated_180.png
+cabinet_medium_decorated_270.png
+cabinet_medium_decorated_90.png
+cabinet_small_0.png
+cabinet_small_180.png
+cabinet_small_270.png
+cabinet_small_90.png
+cabinet_small_decorated_0.png
+cabinet_small_decorated_180.png
+cabinet_small_decorated_270.png
+cabinet_small_decorated_90.png
+cactus_medium_A_0.png
+cactus_medium_A_180.png
+cactus_medium_A_270.png
+cactus_medium_A_90.png
+cactus_medium_B_0.png
+cactus_medium_B_180.png
+cactus_medium_B_270.png
+cactus_medium_B_90.png
+cactus_small_A_0.png
+cactus_small_A_180.png
+cactus_small_A_270.png
+cactus_small_A_90.png
+cactus_small_B_0.png
+cactus_small_B_180.png
+cactus_small_B_270.png
+cactus_small_B_90.png
+chair_A_0.png
+chair_A_180.png
+chair_A_270.png
+chair_A_90.png
+chair_A_wood_0.png
+chair_A_wood_180.png
+chair_A_wood_270.png
+chair_A_wood_90.png
+chair_B_0.png
+chair_B_180.png
+chair_B_270.png
+chair_B_90.png
+chair_B_wood_0.png
+chair_B_wood_180.png
+chair_B_wood_270.png
+chair_B_wood_90.png
+chair_C_0.png
+chair_C_180.png
+chair_C_270.png
+chair_C_90.png
+chair_stool_0.png
+chair_stool_180.png
+chair_stool_270.png
+chair_stool_90.png
+chair_stool_wood_0.png
+chair_stool_wood_180.png
+chair_stool_wood_270.png
+chair_stool_wood_90.png
+couch_0.png
+couch_180.png
+couch_270.png
+couch_90.png
+couch_pillows_0.png
+couch_pillows_180.png
+couch_pillows_270.png
+couch_pillows_90.png
+lamp_standing_0.png
+lamp_standing_180.png
+lamp_standing_270.png
+lamp_standing_90.png
+lamp_table_0.png
+lamp_table_180.png
+lamp_table_270.png
+lamp_table_90.png
+pictureframe_large_A_0.png
+pictureframe_large_A_180.png
+pictureframe_large_A_270.png
+pictureframe_large_A_90.png
+pictureframe_large_B_0.png
+pictureframe_large_B_180.png
+pictureframe_large_B_270.png
+pictureframe_large_B_90.png
+pictureframe_medium_0.png
+pictureframe_medium_180.png
+pictureframe_medium_270.png
+pictureframe_medium_90.png
+pictureframe_small_A_0.png
+pictureframe_small_A_180.png
+pictureframe_small_A_270.png
+pictureframe_small_A_90.png
+pictureframe_small_B_0.png
+pictureframe_small_B_180.png
+pictureframe_small_B_270.png
+pictureframe_small_B_90.png
+pictureframe_small_C_0.png
+pictureframe_small_C_180.png
+pictureframe_small_C_270.png
+pictureframe_small_C_90.png
+pictureframe_standing_A_0.png
+pictureframe_standing_A_180.png
+pictureframe_standing_A_270.png
+pictureframe_standing_A_90.png
+pictureframe_standing_B_0.png
+pictureframe_standing_B_180.png
+pictureframe_standing_B_270.png
+pictureframe_standing_B_90.png
+pillow_A_0.png
+pillow_A_180.png
+pillow_A_270.png
+pillow_A_90.png
+pillow_B_0.png
+pillow_B_180.png
+pillow_B_270.png
+pillow_B_90.png
+rug_oval_A_0.png
+rug_oval_A_180.png
+rug_oval_A_270.png
+rug_oval_A_90.png
+rug_oval_B_0.png
+rug_oval_B_180.png
+rug_oval_B_270.png
+rug_oval_B_90.png
+rug_rectangle_A_0.png
+rug_rectangle_A_180.png
+rug_rectangle_A_270.png
+rug_rectangle_A_90.png
+rug_rectangle_B_0.png
+rug_rectangle_B_180.png
+rug_rectangle_B_270.png
+rug_rectangle_B_90.png
+rug_rectangle_stripes_A_0.png
+rug_rectangle_stripes_A_180.png
+rug_rectangle_stripes_A_270.png
+rug_rectangle_stripes_A_90.png
+rug_rectangle_stripes_B_0.png
+rug_rectangle_stripes_B_180.png
+rug_rectangle_stripes_B_270.png
+rug_rectangle_stripes_B_90.png
+shelf_A_big_0.png
+shelf_A_big_180.png
+shelf_A_big_270.png
+shelf_A_big_90.png
+shelf_A_small_0.png
+shelf_A_small_180.png
+shelf_A_small_270.png
+shelf_A_small_90.png
+shelf_B_large_0.png
+shelf_B_large_180.png
+shelf_B_large_270.png
+shelf_B_large_90.png
+shelf_B_large_decorated_0.png
+shelf_B_large_decorated_180.png
+shelf_B_large_decorated_270.png
+shelf_B_large_decorated_90.png
+shelf_B_small_0.png
+shelf_B_small_180.png
+shelf_B_small_270.png
+shelf_B_small_90.png
+shelf_B_small_decorated_0.png
+shelf_B_small_decorated_180.png
+shelf_B_small_decorated_270.png
+shelf_B_small_decorated_90.png
+table_low_0.png
+table_low_180.png
+table_low_270.png
+table_low_90.png
+table_medium_0.png
+table_medium_180.png
+table_medium_270.png
+table_medium_90.png
+table_medium_long_0.png
+table_medium_long_180.png
+table_medium_long_270.png
+table_medium_long_90.png
+table_small_0.png
+table_small_180.png
+table_small_270.png
+table_small_90.png

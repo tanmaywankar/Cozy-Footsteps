@@ -8,7 +8,7 @@ export default function FloatingNav({ activeTab, onSelectTab }) {
   ];
 
   return (
-    <nav className="pointer-events-auto flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1 shadow-lg">
+    <nav className="pointer-events-auto flex items-center gap-[30px] rounded-full border border-slate-200 bg-white p-[5px] shadow-lg">
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = activeTab === tab.id;
@@ -18,13 +18,13 @@ export default function FloatingNav({ activeTab, onSelectTab }) {
             key={tab.id}
             onClick={() => onSelectTab(tab.id)}
             aria-label={tab.label}
-            className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition active:scale-95 ${
+            className={`flex h-[53px] w-[53px] cursor-pointer items-center justify-center rounded-full transition active:scale-95 ${
               isActive
                 ? 'bg-neutral-200/80 text-neutral-900'
                 : 'text-neutral-600 hover:bg-neutral-100'
             }`}
           >
-            <Icon className="h-5 w-5 stroke-2" />
+            <Icon className="h-6 w-6 stroke-2" />
           </button>
         );
       })}

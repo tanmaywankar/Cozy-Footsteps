@@ -14,11 +14,13 @@ export const INITIAL_SAVE_DATA = {
     streakDays: 2
   },
   inventory: [
-    { instanceId: 'inv_1', itemId: 'bed_pastel' },
-    { instanceId: 'inv_2', itemId: 'rug_round' },
-    { instanceId: 'inv_3', itemId: 'plant_monstera' }
+    { instanceId: 'inv_1', itemId: 'bed_single_A' },
+    { instanceId: 'inv_2', itemId: 'rug_oval_A' },
+    { instanceId: 'inv_3', itemId: 'cactus_medium_A' },
+    { instanceId: 'inv_4', itemId: 'couch_pillows' },
+    { instanceId: 'inv_5', itemId: 'table_low' }
   ],
-  wishlist: ['lamp_floor', 'sofa_loveseat'],
+  wishlist: ['lamp_standing', 'bed_double_A'],
   placedItems: [],
   friends: [
     {
