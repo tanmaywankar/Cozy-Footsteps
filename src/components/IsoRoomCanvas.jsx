@@ -105,34 +105,93 @@ export default function IsoRoomCanvas({
     const rightCorner = gridToScreen(GRID_SIZE, 0, originX, originY, tileW, tileH);
     const frontCorner = gridToScreen(GRID_SIZE, GRID_SIZE, originX, originY, tileW, tileH);
 
-    // 1. Soft-Pastel Walls & Baseboard Trim (richer saturation)
+    // 1. 3D Diorama Walls (Inner Cream Faces + Cedar Baseboards + 3D Top Cap & End-Caps)
     const trimH = Math.max(6, tileW * 0.14);
+    const rimH = Math.max(8, tileW * 0.18);
+    const thick = Math.max(4, tileW * 0.1);
+    const innerTop = { x: top.x, y: top.y - wallH };
+    const innerLeft = { x: leftCorner.x, y: leftCorner.y - wallH };
+    const innerRight = { x: rightCorner.x, y: rightCorner.y - wallH };
+    const outerLeftTop = { x: innerLeft.x - thick, y: innerLeft.y - thick * 0.5 };
+    const outerLeftBottom = { x: leftCorner.x - thick, y: leftCorner.y - thick * 0.5 + rimH };
+    const outerBackTop = { x: innerTop.x, y: innerTop.y - thick };
+    const outerRightTop = { x: innerRight.x + thick, y: innerRight.y - thick * 0.5 };
+    const outerRightBottom = { x: rightCorner.x + thick, y: rightCorner.y - thick * 0.5 + rimH };
+
     walls.clear();
     walls
-      .poly([leftCorner.x, leftCorner.y, top.x, top.y, top.x, top.y - wallH, leftCorner.x, leftCorner.y - wallH])
-      .fill(0xb4e7cc)
-      .stroke({ width: 1.5, color: 0x83cba5 })
-      .poly([top.x, top.y, rightCorner.x, rightCorner.y, rightCorner.x, rightCorner.y - wallH, top.x, top.y - wallH])
-      .fill(0x9adbb9)
-      .stroke({ width: 1.5, color: 0x83cba5 })
+      // Inner left & right warm cream walls
+      .poly([leftCorner.x, leftCorner.y, top.x, top.y, innerTop.x, innerTop.y, innerLeft.x, innerLeft.y])
+      .fill(0xf6ecda)
+      .stroke({ width: 1.2, color: 0xdecbb0 })
+      .poly([top.x, top.y, rightCorner.x, rightCorner.y, innerRight.x, innerRight.y, innerTop.x, innerTop.y])
+      .fill(0xebdec7)
+      .stroke({ width: 1.2, color: 0xdecbb0 })
+      // Warm cedar baseboards
       .poly([leftCorner.x, leftCorner.y, top.x, top.y, top.x, top.y - trimH, leftCorner.x, leftCorner.y - trimH])
-      .fill(0xfad1aa)
+      .fill(0xd4a373)
       .poly([top.x, top.y, rightCorner.x, rightCorner.y, rightCorner.x, rightCorner.y - trimH, top.x, top.y - trimH])
-      .fill(0xf2be8f);
+      .fill(0xc49060)
+      // 3D Top wall cap / ledge (L-shaped)
+      .poly([
+        outerLeftTop.x,
+        outerLeftTop.y,
+        outerBackTop.x,
+        outerBackTop.y,
+        outerRightTop.x,
+        outerRightTop.y,
+        innerRight.x,
+        innerRight.y,
+        innerTop.x,
+        innerTop.y,
+        innerLeft.x,
+        innerLeft.y
+      ])
+      .fill(0xfbf5ea)
+      .stroke({ width: 1.2, color: 0xd8c3a5 })
+      // 3D Left & right vertical end-caps (extended flush down to floor rim)
+      .poly([
+        outerLeftTop.x,
+        outerLeftTop.y,
+        innerLeft.x,
+        innerLeft.y,
+        leftCorner.x,
+        leftCorner.y + rimH,
+        outerLeftBottom.x,
+        outerLeftBottom.y
+      ])
+      .fill(0xcca076)
+      .stroke({ width: 1.2, color: 0xb2845a })
+      .poly([
+        innerRight.x,
+        innerRight.y,
+        outerRightTop.x,
+        outerRightTop.y,
+        outerRightBottom.x,
+        outerRightBottom.y,
+        rightCorner.x,
+        rightCorner.y + rimH
+      ])
+      .fill(0xba8b60)
+      .stroke({ width: 1.2, color: 0xa2744a });
 
-    // 2. Soft-Pastel Floor Tiles + 3D Diorama Rim
-    const rimH = Math.max(8, tileW * 0.18);
+    // 2. Warm Wood / Cream Floor (Grid lines only shown in Edit Mode) + Cedar 3D Rim
     floor.clear();
     for (let row = 0; row < GRID_SIZE; row++) {
       for (let col = 0; col < GRID_SIZE; col++) {
         const { x, y } = gridToScreen(col, row, originX, originY, tileW, tileH);
         const isAlt = (col + row) % 2 === 0;
-        const fillColor = isAlt ? 0xfff0b8 : 0xffe0cc;
+        const fillColor = isAlt ? 0xf7edd8 : 0xefe0c4;
 
-        floor
+        const tilePoly = floor
           .poly([x, y, x + tileW / 2, y + tileH / 2, x, y + tileH, x - tileW / 2, y + tileH / 2])
-          .fill(fillColor)
-          .stroke({ width: isEditMode ? 1.2 : 0.9, color: 0xf4bd92 });
+          .fill(fillColor);
+
+        if (isEditMode) {
+          tilePoly.stroke({ width: 1.2, color: 0xc89f72, alpha: 0.85 });
+        } else {
+          tilePoly.stroke({ width: 0.75, color: 0xe2cfa8, alpha: 0.35 });
+        }
       }
     }
 
@@ -147,7 +206,8 @@ export default function IsoRoomCanvas({
         leftCorner.x,
         leftCorner.y + rimH
       ])
-      .fill(0xf4bd92)
+      .fill(0xd4a373)
+      .stroke({ width: 1.2, color: 0xb2845a })
       .poly([
         frontCorner.x,
         frontCorner.y,
@@ -158,7 +218,8 @@ export default function IsoRoomCanvas({
         frontCorner.x,
         frontCorner.y + rimH
       ])
-      .fill(0xe8a576);
+      .fill(0xbc8a5b)
+      .stroke({ width: 1.2, color: 0xa2744a });
 
     // 3. Multi-Tile Footprint Highlights
     highlights.clear();
@@ -305,10 +366,11 @@ export default function IsoRoomCanvas({
       const itemsLayer = new Container();
       const ghostLayer = new Container();
 
-      const satFilter = new ColorMatrixFilter();
-      satFilter.saturate(0.5, false); // +50% (1.5x) saturation
-      itemsLayer.filters = [satFilter];
-      ghostLayer.filters = [satFilter];
+      const exposureFilter = new ColorMatrixFilter();
+      exposureFilter.saturate(0.2, false);
+      exposureFilter.contrast(0.2, true);
+      itemsLayer.filters = [exposureFilter];
+      ghostLayer.filters = [exposureFilter];
 
       pixiApp.stage.addChild(walls, floor, highlights, itemsLayer, ghostLayer);
 
