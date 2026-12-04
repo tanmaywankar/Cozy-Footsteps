@@ -4,6 +4,7 @@ import FloatingNav from './components/FloatingNav';
 import BuildingView from './components/BuildingView';
 import FriendsView from './components/FriendsView';
 import ProfileView from './components/ProfileView';
+import MapView from './components/MapView';
 import IsoRoomCanvas from './components/IsoRoomCanvas';
 
 const SAMPLE_FRIEND_ROOMS = [
@@ -65,7 +66,7 @@ export default function App() {
     );
   }
 
-  // 3. Visiting Friend's House (tapped train icon)
+  // 3. Visiting Friend's or StreetPass Traveler's House
   if (visitingFriend) {
     return (
       <div className="relative flex h-dvh w-screen flex-col overflow-hidden bg-[#efe8d8] font-['Poppins',sans-serif] select-none">
@@ -97,17 +98,11 @@ export default function App() {
       <main className="relative mx-auto flex h-full w-full flex-col overflow-hidden">
         <div className="relative flex-1 overflow-hidden">
           {activeTab === 'map' && (
-            <div className="flex h-full flex-col items-center justify-center gap-3 bg-[#cfe4b4] p-6 text-center">
-              <p className="text-base font-extrabold text-neutral-800">
-                Town Map Coming Soon
-              </p>
-              <button
-                onClick={() => setIsOwnProfileOpen(true)}
-                className="cursor-pointer rounded-full bg-white px-4 py-2 text-xs font-bold text-neutral-800 shadow-md transition active:scale-95"
-              >
-                Open Traveler Profile
-              </button>
-            </div>
+            <MapView
+              onOpenProfile={() => setIsOwnProfileOpen(true)}
+              onGoHome={() => setActiveTab('building')}
+              onVisitTraveler={(traveler) => setVisitingFriend(traveler)}
+            />
           )}
 
           {activeTab === 'building' && (

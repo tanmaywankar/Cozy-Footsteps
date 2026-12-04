@@ -3,7 +3,52 @@ import { INITIAL_SAVE_DATA } from '../data/seedData';
 import { FURNITURE_CATALOG } from '../data/catalog';
 
 const STORAGE_KEY = 'cozy_footsteps_save_v1';
+const SYNC_EVENT = 'cozy-store-updated';
 const STEPS_PER_COIN = 10; // 10 steps = 1 coin
+
+function getTodayKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getYesterdayKey() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return getTodayKey(d);
+}
+
+// Ensures todaySteps resets to 0 whenever the calendar date rolls over
+function syncDailyRollover(saveData) {
+  const today = getTodayKey();
+  const lastDate = saveData?.user?.lastStepDate;
+
+  if (!lastDate) {
+    return {
+      ...saveData,
+      user: {
+        ...saveData.user,
+        lastStepDate: today
+      }
+    };
+  }
+
+  if (lastDate === today) return saveData;
+
+  const walkedYesterday =
+    lastDate === getYesterdayKey() && (saveData.user.todaySteps ?? 0) > 0;
+
+  return {
+    ...saveData,
+    user: {
+      ...saveData.user,
+      todaySteps: 0,
+      lastStepDate: today,
+      streakDays: walkedYesterday ? (saveData.user.streakDays ?? 1) + 1 : 0
+    }
+  };
+}
 
 // Cleans user-typed handles into valid lowercase @handles (e.g. "Tanmay.Wankar" -> "@tanmay.wankar")
 export function normalizeHandle(rawHandle) {
@@ -20,35 +65,60 @@ export function useGameStore() {
   const [state, setState] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : INITIAL_SAVE_DATA;
+      const parsed = saved ? JSON.parse(saved) : INITIAL_SAVE_DATA;
+      return syncDailyRollover(parsed);
     } catch {
-      return INITIAL_SAVE_DATA;
+      return syncDailyRollover(INITIAL_SAVE_DATA);
     }
   });
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [state]);
+    const handleSync = () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) setState(syncDailyRollover(JSON.parse(saved)));
+      } catch {
+        // ignore parse errors
+      }
+    };
+    window.addEventListener(SYNC_EVENT, handleSync);
+    return () => window.removeEventListener(SYNC_EVENT, handleSync);
+  }, []);
+
+  const commitState = (updater) => {
+    setState((prev) => {
+      const rolled = syncDailyRollover(prev);
+      const next = typeof updater === 'function' ? updater(rolled) : updater;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      queueMicrotask(() => window.dispatchEvent(new Event(SYNC_EVENT)));
+      return next;
+    });
+  };
 
   // 1. Walking: Add steps and mint step-coins
   const addSteps = (stepDelta) => {
     if (stepDelta <= 0) return;
     const earnedCoins = Math.floor(stepDelta / STEPS_PER_COIN);
-    setState((prev) => ({
+    const today = getTodayKey();
+
+    commitState((prev) => ({
       ...prev,
       user: {
         ...prev.user,
-        todaySteps: prev.user.todaySteps + stepDelta,
-        totalSteps: prev.user.totalSteps + stepDelta,
-        coins: prev.user.coins + earnedCoins
+        todaySteps: (prev.user.todaySteps ?? 0) + stepDelta,
+        totalSteps: (prev.user.totalSteps ?? 0) + stepDelta,
+        coins: (prev.user.coins ?? 0) + earnedCoins,
+        lastStepDate: today,
+        streakDays: Math.max(1, prev.user.streakDays ?? 1)
       }
     }));
   };
 
   // 2. Profile: Update display name, custom @handle, town, or bio
   const updateProfile = ({ name, handle, townName, bio }) => {
-    setState((prev) => {
-      const nextHandle = handle !== undefined ? normalizeHandle(handle) : prev.user.handle;
+    commitState((prev) => {
+      const nextHandle =
+        handle !== undefined ? normalizeHandle(handle) : prev.user.handle;
       const handleChanged = nextHandle !== prev.user.handle;
       return {
         ...prev,
@@ -74,7 +144,7 @@ export function useGameStore() {
       itemId: item.id
     };
 
-    setState((prev) => ({
+    commitState((prev) => ({
       ...prev,
       user: { ...prev.user, coins: prev.user.coins - item.price },
       inventory: [...prev.inventory, newInstance],
@@ -85,7 +155,7 @@ export function useGameStore() {
 
   // 4. Shop: Pin/unpin item to wishlist (max 6)
   const toggleWishlist = (itemId) => {
-    setState((prev) => {
+    commitState((prev) => {
       const exists = prev.wishlist.includes(itemId);
       if (exists) {
         return { ...prev, wishlist: prev.wishlist.filter((id) => id !== itemId) };
@@ -97,7 +167,7 @@ export function useGameStore() {
 
   // 5. Train Station: Add simulated or geohash passerby
   const addStationVisitor = (visitor) => {
-    setState((prev) => {
+    commitState((prev) => {
       if (prev.stationVisitors.some((v) => v.visitorId === visitor.visitorId)) {
         return prev;
       }
@@ -110,7 +180,7 @@ export function useGameStore() {
 
   // 6. Social: Add friend from Train Station or QR scan
   const addFriend = (person) => {
-    setState((prev) => {
+    commitState((prev) => {
       const targetId = person.id || person.visitorId;
       if (prev.friends.some((f) => f.id === targetId)) return prev;
 
@@ -138,9 +208,9 @@ export function useGameStore() {
     });
   };
 
-  // 7. Room: Save placed furniture layout (used on Day 5)
+  // 7. Room: Save placed furniture layout
   const savePlacedItems = (newPlacedItems) => {
-    setState((prev) => ({
+    commitState((prev) => ({
       ...prev,
       placedItems: newPlacedItems
     }));
@@ -149,7 +219,9 @@ export function useGameStore() {
   // Dev helper: Reset save back to initial seed
   const resetSave = () => {
     localStorage.removeItem(STORAGE_KEY);
-    setState(INITIAL_SAVE_DATA);
+    const fresh = syncDailyRollover(INITIAL_SAVE_DATA);
+    setState(fresh);
+    queueMicrotask(() => window.dispatchEvent(new Event(SYNC_EVENT)));
   };
 
   return {

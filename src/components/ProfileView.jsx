@@ -9,12 +9,13 @@ import {
   Footprints,
   Timer,
   TowerControl,
-  Users
+  Users,
+  Play
 } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
 
 export default function ProfileView({ profileUser = null, onBack }) {
-  const { state, updateProfile } = useGameStore();
+  const { state, updateProfile, addSteps } = useGameStore();
   const isOwnProfile = !profileUser;
   const user = profileUser || state?.user || {};
 
@@ -42,6 +43,18 @@ export default function ProfileView({ profileUser = null, onBack }) {
       townName: townInput.trim() || user.townName
     });
     setIsEditingTown(false);
+  };
+
+  const handleSimulateRun = () => {
+    if (typeof addSteps === 'function') {
+      addSteps(1000);
+      return;
+    }
+    updateProfile?.({
+      todaySteps: todaySteps + 1000,
+      totalSteps: totalSteps + 1000,
+      coins: (user.coins ?? 3000) + 100
+    });
   };
 
   return (
@@ -163,7 +176,19 @@ export default function ProfileView({ profileUser = null, onBack }) {
 
         {/* Stats Section */}
         <div className="mt-6">
-          <h3 className="mb-2.5 text-sm font-bold text-neutral-900">Stats</h3>
+          <div className="mb-2.5 flex items-center justify-between">
+            <h3 className="text-sm font-bold text-neutral-900">Stats</h3>
+
+            {isOwnProfile && (
+              <button
+                onClick={handleSimulateRun}
+                className="flex cursor-pointer items-center gap-1.5 rounded-full bg-emerald-500 px-3 py-1 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-600 active:scale-95"
+              >
+                <Play className="h-3 w-3 fill-current" />
+                Run (+1,000 steps)
+              </button>
+            )}
+          </div>
 
           {/* 3-Column Metrics */}
           <div className="grid grid-cols-3 gap-2.5">

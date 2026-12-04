@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Application, Assets, ColorMatrixFilter, Container, Graphics, Sprite } from 'pixi.js';
-import { FURNITURE_CATALOG, getFurnitureSprite } from '../data/catalog';
+import { FURNITURE_CATALOG, getFurniturePose } from '../data/catalog';
 
-const GRID_SIZE = 6;
+const GRID_SIZE = 14;
+const ROOM_UNITS = 6;
 const texCache = new Map();
 
 async function getTexture(url) {
@@ -10,6 +11,10 @@ async function getTexture(url) {
   if (texCache.has(url)) return texCache.get(url);
   try {
     const tex = await Assets.load(url);
+    if (tex?.source) {
+      tex.source.autoGenerateMipmaps = true;
+      tex.source.updateMipmaps();
+    }
     texCache.set(url, tex);
     return tex;
   } catch {
@@ -34,6 +39,54 @@ function getFootprint(itemDef, rotation = 0) {
   const w = itemDef?.w || 1;
   const d = itemDef?.d || 1;
   return rotation % 2 === 1 ? { w: d, d: w } : { w, d };
+}
+
+function sortIsoItems(items) {
+  const byTieBreak = (a, b) =>
+    a.col + a.row - (b.col + b.row) || a.row - b.row || a.col - b.col;
+
+  const rugs = items.filter((it) => it.isRug).sort(byTieBreak);
+  const solids = items.filter((it) => !it.isRug).sort(byTieBreak);
+  const n = solids.length;
+  const adj = Array.from({ length: n }, () => []);
+  const inDegree = new Array(n).fill(0);
+
+  for (let i = 0; i < n; i++) {
+    const a = solids[i];
+    for (let j = 0; j < n; j++) {
+      if (i === j) continue;
+      const b = solids[j];
+      const aBehindB =
+        (a.col + a.w <= b.col && a.row < b.row + b.d && b.row < a.row + a.d) ||
+        (a.row + a.d <= b.row && a.col < b.col + b.w && b.col < a.col + a.w);
+      if (aBehindB) {
+        adj[i].push(j);
+        inDegree[j]++;
+      }
+    }
+  }
+
+  const visited = new Array(n).fill(false);
+  const sortedSolids = [];
+  for (let step = 0; step < n; step++) {
+    let pick = -1;
+    for (let i = 0; i < n; i++) {
+      if (!visited[i] && inDegree[i] === 0) {
+        pick = i;
+        break;
+      }
+    }
+    if (pick === -1) {
+      pick = visited.findIndex((v) => !v);
+    }
+    visited[pick] = true;
+    sortedSolids.push(solids[pick]);
+    for (const next of adj[pick]) {
+      inDegree[next]--;
+    }
+  }
+
+  return [...rugs, ...sortedSolids];
 }
 
 function canPlaceAt(col, row, w, d, placedItems, ignoreInstanceId = null) {
@@ -87,14 +140,15 @@ export default function IsoRoomCanvas({
     const ticket = ++renderTicketRef.current;
     const { app, walls, floor, highlights, itemsLayer, ghostLayer } = ctx;
     const { width, height } = app.screen;
-    const baseTileW = Math.min(
+    const baseUnitTileW = Math.min(
       68,
-      (width - 40) / GRID_SIZE,
-      (height * 0.72) / (GRID_SIZE * 0.5 + 2.65)
+      (width - 40) / ROOM_UNITS,
+      (height * 0.72) / (ROOM_UNITS * 0.5 + 2.65)
     );
-    const tileW = baseTileW * zoom;
+    const unitTileW = baseUnitTileW * zoom;
+    const tileW = (unitTileW * ROOM_UNITS) / GRID_SIZE;
     const tileH = tileW / 2;
-    const wallH = tileW * 2.5;
+    const wallH = unitTileW * 2.5;
     const originX = width / 2 + pan.x;
     const originY = Math.max(wallH + 64, height * 0.38) + pan.y;
 
@@ -106,9 +160,9 @@ export default function IsoRoomCanvas({
     const frontCorner = gridToScreen(GRID_SIZE, GRID_SIZE, originX, originY, tileW, tileH);
 
     // 1. 3D Diorama Walls (Inner Cream Faces + Cedar Baseboards + 3D Top Cap & End-Caps)
-    const trimH = Math.max(6, tileW * 0.14);
-    const rimH = Math.max(8, tileW * 0.18);
-    const thick = Math.max(4, tileW * 0.1);
+    const trimH = Math.max(6, unitTileW * 0.14);
+    const rimH = Math.max(8, unitTileW * 0.18);
+    const thick = Math.max(4, unitTileW * 0.1);
     const innerTop = { x: top.x, y: top.y - wallH };
     const innerLeft = { x: leftCorner.x, y: leftCorner.y - wallH };
     const innerRight = { x: rightCorner.x, y: rightCorner.y - wallH };
@@ -118,20 +172,24 @@ export default function IsoRoomCanvas({
     const outerRightTop = { x: innerRight.x + thick, y: innerRight.y - thick * 0.5 };
     const outerRightBottom = { x: rightCorner.x + thick, y: rightCorner.y - thick * 0.5 + rimH };
 
+    const ROOM_BORDER_COLOR = 0x221926;
+
     walls.clear();
     walls
       // Inner left & right warm cream walls
       .poly([leftCorner.x, leftCorner.y, top.x, top.y, innerTop.x, innerTop.y, innerLeft.x, innerLeft.y])
       .fill(0xf6ecda)
-      .stroke({ width: 1.2, color: 0xdecbb0 })
+      .stroke({ width: 1.2, color: ROOM_BORDER_COLOR })
       .poly([top.x, top.y, rightCorner.x, rightCorner.y, innerRight.x, innerRight.y, innerTop.x, innerTop.y])
       .fill(0xebdec7)
-      .stroke({ width: 1.2, color: 0xdecbb0 })
+      .stroke({ width: 1.2, color: ROOM_BORDER_COLOR })
       // Warm cedar baseboards
       .poly([leftCorner.x, leftCorner.y, top.x, top.y, top.x, top.y - trimH, leftCorner.x, leftCorner.y - trimH])
       .fill(0xd4a373)
+      .stroke({ width: 1.2, color: ROOM_BORDER_COLOR })
       .poly([top.x, top.y, rightCorner.x, rightCorner.y, rightCorner.x, rightCorner.y - trimH, top.x, top.y - trimH])
       .fill(0xc49060)
+      .stroke({ width: 1.2, color: ROOM_BORDER_COLOR })
       // 3D Top wall cap / ledge (L-shaped)
       .poly([
         outerLeftTop.x,
@@ -148,7 +206,7 @@ export default function IsoRoomCanvas({
         innerLeft.y
       ])
       .fill(0xfbf5ea)
-      .stroke({ width: 1.2, color: 0xd8c3a5 })
+      .stroke({ width: 1.2, color: ROOM_BORDER_COLOR })
       // 3D Left & right vertical end-caps (extended flush down to floor rim)
       .poly([
         outerLeftTop.x,
@@ -161,7 +219,7 @@ export default function IsoRoomCanvas({
         outerLeftBottom.y
       ])
       .fill(0xcca076)
-      .stroke({ width: 1.2, color: 0xb2845a })
+      .stroke({ width: 1.2, color: ROOM_BORDER_COLOR })
       .poly([
         innerRight.x,
         innerRight.y,
@@ -173,7 +231,7 @@ export default function IsoRoomCanvas({
         rightCorner.y + rimH
       ])
       .fill(0xba8b60)
-      .stroke({ width: 1.2, color: 0xa2744a });
+      .stroke({ width: 1.2, color: ROOM_BORDER_COLOR });
 
     // 2. Warm Wood / Cream Floor (Grid lines only shown in Edit Mode) + Cedar 3D Rim
     floor.clear();
@@ -188,7 +246,7 @@ export default function IsoRoomCanvas({
           .fill(fillColor);
 
         if (isEditMode) {
-          tilePoly.stroke({ width: 1.2, color: 0xc89f72, alpha: 0.85 });
+          tilePoly.stroke({ width: 1.1, color: 0xc89f72, alpha: 0.8 });
         } else {
           tilePoly.stroke({ width: 0.75, color: 0xe2cfa8, alpha: 0.35 });
         }
@@ -207,7 +265,7 @@ export default function IsoRoomCanvas({
         leftCorner.y + rimH
       ])
       .fill(0xd4a373)
-      .stroke({ width: 1.2, color: 0xb2845a })
+      .stroke({ width: 1.2, color: ROOM_BORDER_COLOR })
       .poly([
         frontCorner.x,
         frontCorner.y,
@@ -219,7 +277,7 @@ export default function IsoRoomCanvas({
         frontCorner.y + rimH
       ])
       .fill(0xbc8a5b)
-      .stroke({ width: 1.2, color: 0xa2744a });
+      .stroke({ width: 1.2, color: ROOM_BORDER_COLOR });
 
     // 3. Multi-Tile Footprint Highlights
     highlights.clear();
@@ -264,41 +322,41 @@ export default function IsoRoomCanvas({
       ? placedItems.filter((item) => item.instanceId !== draggingId)
       : placedItems;
 
-    const enriched = visibleItems.map((item) => {
-      const def = FURNITURE_CATALOG.find((c) => c.id === item.itemId);
-      const { w, d } = getFootprint(def, item.rotation || 0);
-      return {
-        ...item,
-        w,
-        d,
-        isRug: Boolean(def?.isRug),
-        depth: item.col + w - 1 + (item.row + d - 1)
-      };
-    });
-
-    enriched.sort((a, b) => {
-      if (a.isRug !== b.isRug) return a.isRug ? -1 : 1;
-      return a.depth - b.depth;
-    });
+    const enriched = sortIsoItems(
+      visibleItems.map((item) => {
+        const def = FURNITURE_CATALOG.find((c) => c.id === item.itemId);
+        const { w, d } = getFootprint(def, item.rotation || 0);
+        return {
+          ...item,
+          w,
+          d,
+          size: def?.size ?? 1,
+          anchorY: def?.anchorY ?? 0.94,
+          offsetX: def?.offsetX ?? 0,
+          offsetY: def?.offsetY ?? 0.15,
+          isRug: Boolean(def?.isRug)
+        };
+      })
+    );
 
     const sprites = (
       await Promise.all(
         enriched.map(async (it) => {
-          const url = getFurnitureSprite(it.itemId, it.rotation || 0);
-          const tex = await getTexture(url);
+          const pose = getFurniturePose(it.itemId, it.rotation || 0);
+          const tex = await getTexture(pose.url);
           if (!tex) return null;
 
           const sp = new Sprite(tex);
-          const spanTiles = Math.max(it.w, it.d);
-          const targetW = tileW * (0.95 + (spanTiles - 1) * 0.45) * 1.2;
-          sp.scale.set(targetW / tex.width);
-          sp.anchor.set(0.5, 0.82);
+          const targetW = (it.w + it.d) * (tileW / 2) * it.size;
+          const baseScale = targetW / tex.width;
+          sp.scale.set(baseScale * (pose.flipX ? -1 : 1), baseScale);
+          sp.anchor.set(0.5, it.anchorY);
 
-          const centerCol = it.col + (it.w - 1) * 0.5;
-          const centerRow = it.row + (it.d - 1) * 0.5;
+          const centerCol = it.col + it.w * 0.5;
+          const centerRow = it.row + it.d * 0.5;
           const pos = gridToScreen(centerCol, centerRow, originX, originY, tileW, tileH);
-          sp.x = pos.x;
-          sp.y = pos.y + tileH * 0.65;
+          sp.x = pos.x + tileW * it.offsetX * (pose.flipX ? -1 : 1);
+          sp.y = pos.y + tileH * it.offsetY;
           return sp;
         })
       )
@@ -318,22 +376,22 @@ export default function IsoRoomCanvas({
     if (showGhost) {
       const def = FURNITURE_CATALOG.find((c) => c.id === previewItem.itemId);
       const { w, d } = getFootprint(def, previewItem.rotation || 0);
-      const url = getFurnitureSprite(previewItem.itemId, previewItem.rotation || 0);
-      const tex = await getTexture(url);
+      const pose = getFurniturePose(previewItem.itemId, previewItem.rotation || 0);
+      const tex = await getTexture(pose.url);
       if (ticket !== renderTicketRef.current || !pixiRef.current) return;
       if (tex) {
         const ghost = new Sprite(tex);
-        const spanTiles = Math.max(w, d);
-        const targetW = tileW * (0.95 + (spanTiles - 1) * 0.45) * 1.2;
-        ghost.scale.set(targetW / tex.width);
-        ghost.anchor.set(0.5, 0.82);
+        const targetW = (w + d) * (tileW / 2) * (def?.size ?? 1);
+        const baseScale = targetW / tex.width;
+        ghost.scale.set(baseScale * (pose.flipX ? -1 : 1), baseScale);
+        ghost.anchor.set(0.5, def?.anchorY ?? 0.94);
         ghost.alpha = 0.5;
 
-        const centerCol = hoveredTile.col + (w - 1) * 0.5;
-        const centerRow = hoveredTile.row + (d - 1) * 0.5;
+        const centerCol = hoveredTile.col + w * 0.5;
+        const centerRow = hoveredTile.row + d * 0.5;
         const pos = gridToScreen(centerCol, centerRow, originX, originY, tileW, tileH);
-        ghost.x = pos.x;
-        ghost.y = pos.y + tileH * 0.65;
+        ghost.x = pos.x + tileW * (def?.offsetX ?? 0) * (pose.flipX ? -1 : 1);
+        ghost.y = pos.y + tileH * (def?.offsetY ?? 0.15);
         ghostLayer.addChild(ghost);
       }
     }
@@ -349,7 +407,9 @@ export default function IsoRoomCanvas({
       await pixiApp.init({
         resizeTo: containerRef.current,
         backgroundAlpha: 0,
-        antialias: true
+        antialias: true,
+        resolution: Math.min(window.devicePixelRatio || 1, 2),
+        autoDensity: true
       });
 
       if (isCancelled || !containerRef.current) {
@@ -366,7 +426,10 @@ export default function IsoRoomCanvas({
       const itemsLayer = new Container();
       const ghostLayer = new Container();
 
-      const exposureFilter = new ColorMatrixFilter();
+      const exposureFilter = new ColorMatrixFilter({
+        resolution: 'inherit',
+        antialias: 'inherit'
+      });
       exposureFilter.saturate(0.2, false);
       exposureFilter.contrast(0.2, true);
       itemsLayer.filters = [exposureFilter];

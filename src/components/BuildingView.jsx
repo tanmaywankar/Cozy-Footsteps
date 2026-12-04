@@ -15,7 +15,7 @@ import {
   Check
 } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
-import { FURNITURE_CATALOG, getFurnitureSprite } from '../data/catalog';
+import { FURNITURE_CATALOG, getFurniturePose, getFurnitureSprite } from '../data/catalog';
 import IsoRoomCanvas from './IsoRoomCanvas';
 
 const TABS = [
@@ -80,21 +80,31 @@ export default function BuildingView({ isEditMode, setIsEditMode }) {
     );
   };
 
+  const activeItem =
+    pendingItem ||
+    (selectedPlacedId ? placedItems.find((it) => it.instanceId === selectedPlacedId) : null);
+  const canRotateActive = activeItem
+    ? getFurniturePose(activeItem.itemId, activeItem.rotation || 0).canRotate
+    : false;
+
   const handleRotateSelected = () => {
     if (pendingItem) {
+      const pose = getFurniturePose(pendingItem.itemId, pendingItem.rotation || 0);
+      if (!pose.canRotate) return;
       setPendingItem({
         ...pendingItem,
-        rotation: ((pendingItem.rotation || 0) + 1) % 4
+        rotation: ((pendingItem.rotation || 0) + 1) % pose.rotationCount
       });
       return;
     }
     if (selectedPlacedId) {
       savePlacedItems(
-        placedItems.map((it) =>
-          it.instanceId === selectedPlacedId
-            ? { ...it, rotation: ((it.rotation || 0) + 1) % 4 }
-            : it
-        )
+        placedItems.map((it) => {
+          if (it.instanceId !== selectedPlacedId) return it;
+          const pose = getFurniturePose(it.itemId, it.rotation || 0);
+          if (!pose.canRotate) return it;
+          return { ...it, rotation: ((it.rotation || 0) + 1) % pose.rotationCount };
+        })
       );
     }
   };
@@ -157,13 +167,15 @@ export default function BuildingView({ isEditMode, setIsEditMode }) {
       {isEditMode && (pendingItem || selectedPlacedId) && (
         <div className="absolute inset-x-0 bottom-8 z-30 flex justify-center px-4">
           <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 shadow-xl">
-            <button
-              onClick={handleRotateSelected}
-              className="flex cursor-pointer items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-2 text-xs font-bold text-neutral-800 transition hover:bg-slate-200 active:scale-95"
-            >
-              <RotateCw className="h-4 w-4" />
-              Rotate
-            </button>
+            {canRotateActive && (
+              <button
+                onClick={handleRotateSelected}
+                className="flex cursor-pointer items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-2 text-xs font-bold text-neutral-800 transition hover:bg-slate-200 active:scale-95"
+              >
+                <RotateCw className="h-4 w-4" />
+                Rotate
+              </button>
+            )}
 
             {selectedPlacedId && (
               <button
