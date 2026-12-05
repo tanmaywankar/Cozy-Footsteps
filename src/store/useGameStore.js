@@ -61,12 +61,42 @@ export function normalizeHandle(rawHandle) {
   return cleaned ? `@${cleaned}` : '@traveler';
 }
 
+const OLD_SEEDED_FRIEND_IDS = new Set(['usr_hana_02', 'usr_leo_03', 'usr_sora_04']);
+const OLD_SEEDED_VISITOR_IDS = new Set(['vis_kaito_01', 'vis_mira_02', 'sp_ren', 'sp_mira', 'sp_kai']);
+
+function syncSeededFriends(saveData) {
+  const existing = saveData?.friends || [];
+  const hasOldSeeds = existing.some((f) => OLD_SEEDED_FRIEND_IDS.has(f.id));
+  const nextFriends =
+    existing.length === 0 || hasOldSeeds
+      ? [
+          ...INITIAL_SAVE_DATA.friends,
+          ...existing.filter((f) => !OLD_SEEDED_FRIEND_IDS.has(f.id))
+        ]
+      : existing;
+
+  const existingVisitors = saveData?.stationVisitors || [];
+  const nextVisitors = existingVisitors.filter(
+    (v) => !OLD_SEEDED_VISITOR_IDS.has(v.visitorId || v.id)
+  );
+
+  if (nextFriends === existing && nextVisitors.length === existingVisitors.length) {
+    return saveData;
+  }
+
+  return {
+    ...saveData,
+    friends: nextFriends,
+    stationVisitors: nextVisitors
+  };
+}
+
 export function useGameStore() {
   const [state, setState] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       const parsed = saved ? JSON.parse(saved) : INITIAL_SAVE_DATA;
-      return syncDailyRollover(parsed);
+      return syncSeededFriends(syncDailyRollover(parsed));
     } catch {
       return syncDailyRollover(INITIAL_SAVE_DATA);
     }
