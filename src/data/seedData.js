@@ -75,6 +75,7 @@ export const INITIAL_SAVE_DATA = {
         { instanceId: 'is_6', itemId: 'Cushioned_chair', rotation: 0, col: 3, row: 8 }
       ]
     },
+    
     {
       id: 'usr_dick_grayson',
       name: 'Dick Grayson',
