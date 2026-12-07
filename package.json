@@ -10,16 +10,20 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@capacitor-community/sqlite": "^8.1.1",
     "@capacitor/android": "^8.6.2",
     "@capacitor/cli": "^8.6.2",
     "@capacitor/core": "^8.6.2",
+    "@capacitor/filesystem": "^8.1.6",
     "@lucide/vue": "^1.88.0",
     "@pixi/3d": "^0.1.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.3.4",
     "pixi.js": "^8.23.0",
     "qrcode.vue": "^3.11.1",
     "tailwindcss": "^4.3.4",
-    "vue": "^3.5.47"
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
