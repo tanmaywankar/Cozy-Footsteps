@@ -1,6 +1,6 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router';
-import { Compass, Home, Users, User } from '@lucide/vue';
+import { Compass, Home, Users } from '@lucide/vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -13,21 +13,8 @@ const navItems = [
 </script>
 
 <template>
-  <!-- Top-Left Circular Account / Profile Button -->
-  <button
-    type="button"
-    aria-label="Account Profile"
-    @click="router.push('/profile')"
-    class="fixed top-5 left-5 z-50 flex h-13 w-13 items-center justify-center rounded-full bg-white shadow-md shadow-black/10 ring-1 ring-black/5 transition-transform duration-150 active:scale-95"
-  >
-    <User
-      class="h-7 w-7 text-black transition-opacity duration-150"
-      :class="route.name === 'profile' ? 'opacity-100' : 'opacity-70'"
-    />
-  </button>
-
-  <!-- Responsive Navigation: Bottom Pill on Mobile, Left Expanding Side Rail on Desktop -->
   <nav
+    v-if="route.name !== 'profile'"
     aria-label="Primary Navigation"
     class="group fixed bottom-5 left-1/2 z-50 -translate-x-1/2 font-['Poppins',sans-serif] md:bottom-auto md:left-5 md:top-1/2 md:translate-x-0 md:-translate-y-1/2"
   >

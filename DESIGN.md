@@ -2,89 +2,97 @@
 
 ## 1. High-Level Concept & Core Philosophy
 - **Genre:** A **non-addictive, passive social media app** disguised as a cozy, slow-living mobile life-sim—blending *Animal Crossing: New Leaf*, *Tsuki's Odyssey*, *Bondee*'s expressive avatar/room self-expression, and Nintendo 3DS StreetPass aesthetics.
+- **Mobile-First Design:** Built primarily for Android phones where real-world walking (step tracking) and proximity discovery (BLE StreetPass) happen naturally.
 - **Solving the "Empty StreetPass" Problem (Solo-First Catalyst):**
   - Standalone mobile StreetPass clones (like PocketPass) failed because they had no solo gameplay loop to keep users engaged before local critical mass existed.
   - **Cozy Footsteps** is a complete, rewarding **single-player cozy life-sim first**: players walk to earn coins, decorate their floating cloud home, style their avatar, and export aesthetic room snapshots/clips for social media—making BLE StreetPass a delightful, high-nostalgia bonus rather than a requirement to enjoy the app.
 - **Anti-Addiction Design:**
   - Built explicitly against modern engagement-bait algorithms: **no endless feeds, no public follower counts, no comment-section outrage, no broken-streak punishments, and no FOMO timers**.
   - **Streak-Free Stat Framing:** Profile stats highlight positive cumulative milestones (e.g., *Active Days* / *Days Walked*, *Today's Steps*, *Total Walked*) rather than punitive daily streak counters.
-- **World Theme (Solarpunk Sky Utopia):**
-  - A sunlit sky utopia made of self-contained **floating cloud islands** with warm solarpunk aesthetics (windmills, electric/solar houses, cozy timber cabins, hanging gardens)—eliminating terrain/road level-design headaches.
-  - **Environmental Framing:** The new Vue 3 room is designed from scratch and framed against visible sky/cloud scenery outside the walls so the floating-island setting reads immediately at a glance.
+- **World Theme (Solarpunk & Ghibli-Inspired Sky Utopia):**
+  - A sunlit sky utopia made of self-contained **floating cloud islands** with warm solarpunk and Studio Ghibli aesthetics—handcrafted wooden architecture, a water-powered mill/dynamo, lush gardens, and open sky vistas—eliminating traditional road/terrain level-design headaches.
+  - **Unified Cutaway Home Cloud (*Tsuki's Odyssey* Style):** Rather than loading separate interior and exterior scenes, the player's wooden house sits directly on top of their Home Cloud with two front-facing cutaway walls unrendered so the **interior room, exterior yard, water mill, bus/taxi stop, and surrounding sky/clouds are all visible simultaneously**.
 
-## 2. Visual Direction, Character Direction & Art Pipeline
-- **Aesthetic:** Warm honey-orange wood tones, soft ice-blue and pastel accents, rounded corners, thin soft-toned ink strokes, and baked-in contact shadows.
+## 2. Visual Direction, Character Direction & Asset Pipeline
+- **UI Design System (Locked In):**
+  - **Typography:** `Poppins` across the entire app.
+  - **Palette & Hierarchy:** Crisp pure white (`#ffffff`) floating pills and cards with soft shadows, light translucent black active pills (`bg-black/10`), and pure black (`#000000`) iconography/text using **100% opacity when active** and **70% opacity when inactive**, accented by warm sky/cream backdrops (`#fbf6ee`) and a teal (`#2aa896`) action FAB.
+- **3D / World Aesthetic:** Warm honey-orange wood tones, soft pastel/solarpunk accents, rounded geometry, clean toon/unlit shading, and baked contact shadows (no heavy dynamic lighting or post-processing shaders so budget Android phones run smoothly at 60 FPS).
 - **Main Character Direction (Customizable Chibi / Mii-Style Human):**
-  - **Self-Expression First:** Players create a stylized, expressive chibi human avatar (matching custom rounded vector linework) so they can customize hairstyles, skin tones, outfits, and accessories—making their room and StreetPass ID card feel genuinely personal.
+  - **Self-Expression First:** Players create a stylized, expressive chibi human avatar so they can customize hairstyles, skin tones, outfits, and accessories—making their room and StreetPass ID card feel genuinely personal.
   - **Optional Pet Companions Later:** Keep animal charm as future collectible room pets rather than replacing the player's personal avatar.
-  - **Modular Paper-Doll Rigging (PixiJS):** Characters are built from separate child `PIXI.Sprite` layers (`body`, `head`, `eyes`, `hair`, `outfit`, `leftArm`, `rightArm`, `heldProp`, `hat`) anchored at joint pivot points so hairstyles, outfits, and accessories automatically inherit every animation without redrawing sprite sheets.
-- **Asset Workflow (Affinity Designer):**
-  - Drawn on flexible canvas sizes without rigid grid-counting during drawing, placed in `src/assets/furniture_2d/` using `_LR`, `_B`, or no-suffix naming for rotation poses.
-  - Auto-discovered by `src/data/catalog.js` and scaled/grounded dynamically using per-item metadata (`w`, `d`, `size`, `anchorY`, `offsetX`, `offsetY`, `isRug`) inside `src/data/furnitureConfig.js`.
+- **Low-Poly 3D Asset & Socket Pipeline (Blender → `.glb`):**
+  - Low-poly models and chibi character animations are created/rigged in **Blender** and exported as `.glb` assets.
+  - **Zero Manual Rotation/Depth Math:** Using low-poly 3D eliminates multi-angle 2D sprite drawing, sprite-flipping hacks, and topological depth-sorting layers—the GPU depth buffer handles occlusion automatically from any rotation (`0°`, `90°`, `180°`, `270°`).
+  - **Blender Socket Empties:** Interactive furniture items include child `Empty` nodes (e.g., `socket_sit`, `socket_laptop`) placed in Blender; rotating a piece of furniture automatically rotates its interaction sockets in 3D space.
 
-## 3. Core Gameplay, Self-Expression & Passive Social Loops
-- **Step-to-Coin Conversion (Electric House / Sky Dynamo):**
-  - Reads daily steps via Android Health Connect (with a built-in hardware `Sensor.TYPE_STEP_COUNTER` fallback for Android 7–13 devices without Health Connect), charging the player's **Electric House** kinetic dynamo so players harvest coins locally in SQLite at their own pace (synced to Supabase later).
-  - *Prototype Loop:* Includes a manual `+1,000 steps` simulator button on the Profile screen for rapid testing and demoing.
+## 3. Core Gameplay, World Locations & Passive Social Loops
+- **Home Cloud (House, Water Mill, Yard & Bus/Taxi Stop):**
+  - **Wooden Ghibli House:** Cutaway interior for decorating furniture and posing the player's avatar.
+  - **Water-Powered Mill (Step-to-Coin Dynamo):** Reads daily steps via Android Health Connect (with a hardware `Sensor.TYPE_STEP_COUNTER` fallback for Android 7–13 devices), powering the Home Cloud's water mill/dynamo so players harvest coins locally in SQLite at their own pace.
+  - **Exterior Yard & Future Farming:** Open yard space around the house for outdoor decor, mailbox deliveries, and future casual cloud-farming/gardening.
+  - **Cloud Bus / Taxi Stop:** The physical transit hub right outside the player's house. Tapping the stop (or using the Map/Friends tab) lets players take a **Cloud Bus** to town locations (Store, Station) or a **Cloud Taxi / Cloud Ride** to visit friends' cloud islands.
+- **Sky Map & Town Cloud Islands:**
+  - **Home Cloud:** Player's personal house, exterior yard, water mill, and bus/taxi stop.
+  - **General Store Cloud:** Cozy shop cloud for browsing and purchasing furniture, outfits, and seasonal items (with real-time delivery timers arriving at the Home Cloud mailbox).
+  - **Station Cloud (StreetPass Hub):** The social gathering station where travelers discovered via offline BLE StreetPass appear—allowing players to view their 3DS-style ID cards, collect a shared "Breeze Coin" bonus, send gifts, or add them as friends.
+  - **Special / Event Clouds:** Rotating *Animal Crossing*-style event clouds and future community spots.
 - **Self-Expression & Social Share Cards:**
-  - **Expressive Character & Room Snapshots:** Players dress up their avatar and pose them doing cozy idle activities inside their decorated room (sitting, working on a laptop, watering plants, cooking, sipping tea) to export clean screenshots/short clips for social media.
-  - **3DS StreetPass-Style ID Card:** Customizable retro-cozy profile card accessible from the user's banner, displaying personal touches alongside walking stats—such as **Last Played Game**, **Favorite Music**, **Current Playlist**, mood/status, and island/town name.
-- **Expandable Home Cloud:**
-  - Starts as a small floating cloud holding the player's house and compact exterior yard; expands as players progress to unlock outdoor decor, solarpunk structures, and future cloud-farming/gardening.
-- **Offline BLE StreetPass (Station Cloud) & Friend Discovery:**
-  - Custom Kotlin BLE foreground service broadcasts and scans a 20-byte ID packet in the background.
-  - Passing another player in the real world logs them in the **Station Cloud Waiting Area**, revealing their 3DS-style ID card (favorite song, last game, avatar), granting a small shared "Breeze Coin" bonus, and letting players send gifts or add them as friends.
-  - **Unique `@handle` Search (Later Phase):** Players can also search and add friends directly using their unique handle/ID (e.g., `@mayormomtook`) without algorithmic friend suggestions or public follower counts.
-- **Async Social Visiting (Cloud Ride / Sky-Station Platform):**
-  - Players hop on a **Cloud Ride** (cloud taxi/transit ticket from the Friends list or Station Cloud) to visit a friend's personal cloud island offline (loaded via ~350KB cached snapshots in read-only mode) and see how they decorated their home.
-- **Sky Town Clouds, Stores & Real-Time Deliveries:**
-  - Cloud islands include the **Home Cloud**, **Station Cloud** (Waiting Area + Departure Platform), **General Store / Market Clouds**, **Electric/Solarpunk Utility House**, and **Animal Crossing-style seasonal/special event clouds**.
-  - Ordering items from shops triggers real-time delivery timers; packages arrive at the player's exterior mailbox.
+  - **Tap-to-Pose Interaction (No Joystick Free-Roam):** Players do not control walking with a virtual stick; instead, tapping any interactive furniture item snaps/hops the character into that item's socket and plays a cozy looping animation (`sit_relax`, `sit_hands_active`, `stand_interact`, `stand_hold_prop`) for effortless room snapshots and clips.
+  - **3DS StreetPass-Style ID Card:** Customizable retro-cozy profile card with QR code, displaying walking milestones alongside personal touches (**Last Played Game**, **Favorite Music**, **Current Playlist**, mood/status, and island/town name).
+- **Async Social Visiting (Cloud Ride):**
+  - Players hop on a **Cloud Ride** from the Friends list or Station Cloud to visit a friend's cloud island offline (loaded via ~350KB cached snapshots in read-only mode) and tour their house and yard.
 - **Weekly Content Drops:** Downloadable weekly furniture/theme packs saved locally via `@capacitor/filesystem` for permanent offline access.
 
-## 4. Interaction Socket & Furniture Animation System
+## 4. Interaction, Grid Placement & Animation System
+- **2D Grid Occupancy (No Heavy Physics Engine):**
+  - Because characters only snap to furniture sockets rather than free-roaming, the app needs **zero 3D physics/rigidbody collisions**.
+  - Furniture placement uses a lightweight **2D grid occupancy lookup** (`grid[col][row]`) to prevent overlapping items (allowing rugs underneath) while snapping furniture cleanly to `(col, 0, row)`.
 - **Decoupled Action Poses (5–6 Reusable Character States):**
-  - Rather than custom animations per object, characters use a compact set of generic code-tweened states: `idle`, `walk`, `sit_relax`, `sit_hands_active` (laptop, writing, dining), `stand_interact` (cooking, brewing tea), and `stand_hold_prop` (watering plants, reading, holding a lantern).
-- **Per-Item Interaction Sockets (`src/data/furnitureConfig.js`):**
-  - Each interactive furniture item defines a `sockets` array containing `{ action, offset: { x, y }, facing, zOffset }` inside `src/data/furnitureConfig.js` (merged onto items by `src/data/catalog.js`).
-  - Rotating a furniture item mathematically rotates the socket's `(x, y)` offset and `facing` direction; multi-seat items (sofas, dining tables, beds) define multiple socket entries.
-  - **Dev Socket Editor:** An in-app debug toggle renders socket anchor dots on top of furniture sprites with arrow-key nudging and one-click JSON coordinate export.
+  - Characters share a compact set of reusable animations (`idle`, `sit_relax`, `sit_hands_active`, `stand_interact`, `stand_hold_prop`) triggered by the clicked furniture's socket metadata.
 - **Furniture-Driven Visual Feedback (`onInteract`):**
-  - Entering a socket triggers state changes and lightweight particles on the furniture itself (e.g., laptop screen lighting up, stove steam particles, plant squash-and-stretch + water droplets, lamp glow) so the environment carries the charm.
-- **Isometric Depth Sorting:**
-  - **Isometric topological sorting** (`sortIsoItems` comparing `(col, row, w, d)` bounding rectangles with deterministic diagonal tie-breaking, rugs rendered underneath) combined with two-layer splits (`back` / `front` sprites) for chairs, desks, and beds so seated characters never clip awkwardly through backrests or tabletops.
+  - Activating a socket triggers visual charm on the furniture itself (e.g., laptop screen glow, kettle/stove steam, plant water droplets, water mill wheel spin, lamp warm light).
 
-## 5. Main App Navigation & UI Flow
-- **Floating Bottom Pill Bar (3 Core Tabs) + Header Profile Access:**
-  1. **Map (Left Tab):** Open-sky cloud map showing destinations including the **Station**, **Home Cloud / Town**, **General Store**, Electric House, and active event clouds.
-  2. **Home (Center Tab):** Toggles between **Interior Room** (brand-new isometric room decorator with floating edit button, live clock, coin/step pills, and character posing) and **Exterior Cloud Yard** (outdoor decor, mailbox deliveries, cloud expansion, future gardening).
-  3. **Friends (Right Tab):** Clean social friend list with search, profile inspection, and one-tap **Cloud Ride** visit buttons to tour friends' houses.
-  4. **Profile & ID Card (Top-Right Avatar Pill):** Opens the player's profile card featuring a customizable banner, **StreetPass ID Card** button, inline profile/town editing, walking stats, achievements, and character customization.
+## 5. Main App Navigation & UI Architecture
+- **Incremental UI-First Build Strategy:** Complete all static/interactive Vue UI screens first using clean local placeholder data before wiring the 3D canvas, SQLite persistence, and Supabase sync.
+- **Global Shell Components (`src/App.vue`):**
+  1. **`BottomNav.vue` (3 Core Tabs):** Floating bottom pill bar on mobile (`Map`, `Home`, `Friends`)—with responsive left-rail hover-expansion on wider viewports—automatically hidden on `/profile`.
+  2. **`AccountButton.vue` (Top-Right Avatar Circle):** Fixed circular avatar button (`top-5 right-5`, framed with `border-3 border-slate-400`) opening `/profile` and the 3DS-style User Card, automatically hidden on `/profile`.
+- **Screen-Specific Views:**
+  1. **Home (`HomeView.vue`):** Full-viewport cutaway Home Cloud scene, top-left live clock (`05:20 AM`), top-right coin pill (`25,000`) tucked left of `AccountButton`, and a self-contained bottom-right **`DecorateFab.vue`** (teal edit button flipping to red `X` to open the floating categorized furniture inventory card).
+  2. **Map (`MapView.vue`):** Built in standard Vue + HTML/CSS for crisp typography and fast iteration. Features a top-left **StreetPass Encounter Button** (with badge count opening a slide-up sheet of today's passed travelers) and clickable cloud pins (Home Cloud, General Store, Station Cloud) on an illustrated cloud sky map.
+  3. **Friends (`FriendsView.vue`):** Clean white header with expandable search bar, scrollable friend rows with one-tap **Cloud Ride** transit buttons, and a bottom-right `+` add-friend FAB (`@handle` / QR scan).
+  4. **Profile & User Card (`ProfileView.vue`):** Dedicated full-screen view with back-arrow header, banner/avatar customization, step milestones, achievements, and toggleable 3DS-style QR **User Card**.
+  5. **Auth (`LoginView.vue`):** Clean email/password + Google Play login screen.
 
-## 6. Technical Architecture & Repository Structure
-- **Frontend & Game Renderer:** **Vue 3** (`vue`, `@lucide/vue`, `qrcode.vue`), Custom CSS / Tailwind CSS (`tailwindcss`, `@tailwindcss/vite`), **PixiJS v8** (`pixi.js` 2D isometric renderer), packaged with **Capacitor** (`@capacitor/core`, `@capacitor/cli`, `@capacitor/android`) for Android.
-- **Offline Storage & Cloud Packages (Installed in `package.json`):**
-  - **Local SQLite:** `@capacitor-community/sqlite` for 100% offline play (player stats, inventory, interior/exterior layouts, 30-day wishlist cart, 24-hour StreetPass encounter cache, offline sync queue).
-  - **Local Assets:** `@capacitor/filesystem` for permanent offline caching of weekly content drops and snapshots.
-  - **Cloud Backend:** `@supabase/supabase-js` for Auth, Postgres, Storage (~350KB cloud/avatar snapshots), and Row-Level Security.
-- **Repository & Branch Layout (`github.com/tanmaywankar/Cozy-Footsteps`):**
-  - `main`: Active **Vue 3** architecture (`src/main.js`, `src/App.vue`, shared `src/assets/` and `src/data/`, built via `@vitejs/plugin-vue` and linted with `eslint-plugin-vue`).
-  - `Proto/` & `protoV1` branch: Full original React prototype archived locally in `Proto/` (with standalone `package.json` and `node_modules/` so `npm run dev` / `npm run build` run independently) and preserved remotely on `origin/protoV1` (commit `95624e1`).
-- **Native Android Bridges (`minSdkVersion 24` / Android 7.0+ including Android 11):**
-  - **Steps:** Health Connect (`androidx.health.connect:connect-client`) for Android 9–16, with a `Sensor.TYPE_STEP_COUNTER` hardware fallback (`ACTIVITY_RECOGNITION` on Android 10+) for devices without Health Connect.
-  - **BLE StreetPass Foreground Service:** Dual runtime permission handling—`BLUETOOTH`, `BLUETOOTH_ADMIN`, and `ACCESS_FINE_LOCATION` on API 24–30 (Android 7–11), and `BLUETOOTH_SCAN` (`neverForLocation`), `BLUETOOTH_ADVERTISE`, and `BLUETOOTH_CONNECT` on API 31+ (Android 12+), with `foregroundServiceType="connectedDevice"` on Android 14+.
+## 6. Technical Architecture, CI/CD & Licensing Strategy
+- **Frontend & Game Renderer:** **Vue 3** (`vue`, `vue-router`, `@lucide/vue`, `qrcode.vue`), **Tailwind CSS v4** (`tailwindcss`, `@tailwindcss/vite`), lightweight **Low-Poly 3D** (`three` / `@pixi/3d` for the Home Cloud scene) + **Vue HTML/CSS** (for Map & UI screens), packaged with **Capacitor** for Android.
+- **Offline Storage & Cloud Backend:**
+  - **Local SQLite (`@capacitor-community/sqlite`):** 100% offline-first storage for player stats, coins, inventory, Home Cloud layout, 24-hour StreetPass encounter log, and offline sync queue.
+  - **Local Filesystem (`@capacitor/filesystem`):** Offline caching for weekly content drops and friend island snapshots.
+  - **Cloud Backend (`@supabase/supabase-js`):** Auth, Postgres, Storage (~350KB island/avatar snapshots), and Row-Level Security.
+- **Zero-Bloat Cloud APK Builds (GitHub Actions):**
+  - Instead of installing Android Studio locally, Capacitor's generated `android/` Gradle project is built automatically via **GitHub Actions** (`actions/setup-node` + `actions/setup-java` + `./gradlew assembleDebug`), attaching ready-to-install `.apk` artifacts directly to GitHub releases/runs.
+- **Open-Core Licensing & Monetization Strategy:**
+  - **Public Source Code (`AGPL-3.0` or `MIT`):** Keep the Vue, Capacitor, and game-engine codebase public on GitHub so recruiters and engineers can inspect the architecture, CI/CD pipeline, and code quality.
+  - **Proprietary Art, Brand & Live Services ("All Rights Reserved"):** Keep custom 3D models, character art, animations, music, and the *Cozy Footsteps* name/logo proprietary, while monetizing optional *Tsuki*-style cosmetic/supporter packs ("Homecoming" extra cloud expansions, seasonal furniture sets) and hosted cloud features if the app gains traction.
+- **Native Android Bridges (`minSdkVersion 24` / Android 7.0+):**
+  - **Steps:** Health Connect (`androidx.health.connect:connect-client`) for Android 9–16, with a `Sensor.TYPE_STEP_COUNTER` hardware fallback (`ACTIVITY_RECOGNITION` on Android 10+).
+  - **BLE StreetPass Foreground Service:** Dual runtime permissions (`BLUETOOTH`, `BLUETOOTH_ADMIN`, `ACCESS_FINE_LOCATION` on API 24–30; `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT` on API 31+, with `foregroundServiceType="connectedDevice"` on Android 14+).
 
 ## 7. Development Milestones & Validation Log
 - **Week 1 (Completed — Dec 2026):**
-  - Built core working prototype (React v1): isometric room placement/editing, Map placeholder view, Friends list, Cloud Ride read-only friend house visiting, Profile screen with StreetPass ID card entry point, and step-to-coin simulator.
-  - Published 1:20 prototype walkthrough across `r/IndieDev`, `r/GameDevelopersOfIndia`, and X (`#indiedev #cozygames`).
-  - **Key Takeaways:** Identified need to add visible cloud/sky scenery around the room exterior and cozy storytelling props so the floating-island aesthetic reads immediately; locked in customizable chibi human avatars for strong self-expression.
-- **Architecture Migration (Completed — 2026-12-06):**
-  - Preserved React Prototype 1 on GitHub branch `protoV1` (`95624e1`) and archived a standalone runnable copy inside `Proto/`.
-  - Migrated root project (`ed5ab86` on `main`) cleanly from React to **Vue 3** (`vue`, `@lucide/vue`, `qrcode.vue`, `@vitejs/plugin-vue`, `eslint-plugin-vue`) while retaining `pixi.js`, Tailwind CSS, Capacitor Android setup, `src/assets/`, and `src/data/`.
-  - Installed `@capacitor-community/sqlite`, `@capacitor/filesystem`, and `@supabase/supabase-js` in root `package.json`.
-- **Week 2 (Up Next):**
-  - Design and build a **brand-new** isometric room + floating sky/cloud backdrop from scratch in Vue 3 + PixiJS (not copying the old React room design), with topological sorting and cozy starter props.
-  - Port and upgrade app navigation, store/SQLite persistence, Friends/Cloud Ride visiting, and Profile/StreetPass ID card onto Vue 3.
-  - Design and rig the modular chibi human main character with swappable hair and outfits in Affinity Designer + PixiJS.
-  - Implement initial `sockets` metadata in `src/data/furnitureConfig.js` (`sit_relax` and `sit_hands_active`).
+  - Built initial React prototype (`protoV1` branch / `Proto/`): isometric placement prototype, placeholder Map, Friends list, Cloud Ride visiting, Profile screen, and step-to-coin simulator; shared 1:20 walkthrough video across `r/IndieDev`, `r/GameDevelopersOfIndia`, and X.
+  - **Key Takeaways:** Decided to unify the interior and exterior on a single cutaway wooden house atop a floating Ghibli/solarpunk cloud so the sky setting is immediately unmistakable, and locked in customizable chibi human avatars.
+- **Architecture Migration & UI Design Lock-In (Completed — Dec 6–8, 2026):**
+  - Migrated `main` cleanly to **Vue 3** + `vue-router` + Tailwind CSS + Lucide icons, archiving the React prototype in `Proto/` and `origin/protoV1`.
+  - Finalized the complete Figma mobile UI flow (`Map`, `Home` + Edit Drawer, `Friends` + Search, `Profile` + `User Card`, `Login`).
+  - Built and finalized the global navigation shell (`App.vue`, `BottomNav.vue`, and `AccountButton.vue`) using the locked-in `Poppins` + pure white/black opacity design system.
+- **Current Phase — UI Shell Completion (In Progress):**
+  - Build `MapView.vue` (top-left StreetPass encounter button + drawer, cloud destinations: Home Cloud, General Store, Station Cloud).
+  - Build `HomeView.vue` HUD & Edit Drawer (`05:20 AM` live clock, `25,000` coin pill, and `DecorateFab.vue` + categorized inventory card).
+  - Build `FriendsView.vue` (with search bar toggle and Cloud Ride buttons), `ProfileView.vue` / `UserCard`, and `LoginView.vue`.
+- **Next Phase — Low-Poly 3D Home Cloud, Native Android Bridges & CI/CD:**
+  - Set up GitHub Actions APK build workflow for Capacitor Android.
+  - Build the cutaway wooden Ghibli house + water mill + bus/taxi stop on the Home Cloud with low-poly 3D placement and Blender socket animations.
+  - Wire SQLite offline persistence, Health Connect/step counter, BLE StreetPass service, and Supabase cloud sync.
