@@ -4,6 +4,27 @@ import { Search, User, TrainFront, Plus } from '@lucide/vue';
 import AddFriendModal from '../components/AddFriendModal.vue';
 
 const isAddModalOpen = ref(false);
+const isFabVisible = ref(true);
+const listRef = ref(null);
+let lastScrollTop = 0;
+
+function handleScroll() {
+  const el = listRef.value;
+  if (!el) return;
+
+  const currentScrollTop = el.scrollTop;
+  const delta = currentScrollTop - lastScrollTop;
+
+  if (currentScrollTop <= 8) {
+    isFabVisible.value = true;
+  } else if (delta > 4) {
+    isFabVisible.value = false;
+  } else if (delta < -4) {
+    isFabVisible.value = true;
+  }
+
+  lastScrollTop = currentScrollTop;
+}
 
 const friends = [
   { id: 1, name: 'Tom nook' },
@@ -41,7 +62,11 @@ const friends = [
     </header>
 
     <!-- Scrollable Friend List -->
-    <div class="flex-1 overflow-y-auto px-4 pt-3 pb-28 md:px-8 md:pt-5 md:pb-12">
+    <div
+      ref="listRef"
+      class="flex-1 overflow-y-auto px-4 pt-3 pb-28 md:px-8 md:pt-5 md:pb-12"
+      @scroll.passive="handleScroll"
+    >
       <ul class="mx-auto w-full max-w-xl divide-y divide-black/[0.04]">
         <li
           v-for="friend in friends"
@@ -74,12 +99,15 @@ const friends = [
       </ul>
     </div>
 
-    <!-- Teal Add Friend FAB (56px standard FAB size) -->
+    <!-- Teal Add Friend FAB (56px standard FAB size, aligned with Home DecorateFab) -->
     <button
       type="button"
       aria-label="Add Friend"
+      :aria-hidden="!isFabVisible"
+      :tabindex="isFabVisible ? 0 : -1"
+      class="add-fab fixed right-4 bottom-21 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#499ca1] text-white shadow-lg shadow-black/15 hover:brightness-105 active:scale-95 md:right-6 md:bottom-6"
+      :class="{ 'is-hidden': !isFabVisible }"
       @click="isAddModalOpen = true"
-      class="fixed right-5 bottom-24 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#499ca1] text-white shadow-lg shadow-black/15 transition-transform duration-150 hover:brightness-105 active:scale-95 md:right-6 md:bottom-6"
     >
       <Plus class="h-6 w-6 stroke-[2.5]" />
     </button>
@@ -91,3 +119,20 @@ const friends = [
     />
   </section>
 </template>
+
+<style scoped>
+.add-fab {
+  transform: scale(1) rotate(0deg);
+  opacity: 1;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease,
+    filter 0.15s ease;
+}
+
+.add-fab.is-hidden {
+  transform: scale(0) rotate(-180deg);
+  opacity: 0;
+  pointer-events: none;
+}
+</style>
