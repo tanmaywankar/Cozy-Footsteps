@@ -1,7 +1,9 @@
 <script setup>
 import { ref } from 'vue';
-import { Search, User, TrainFront, Plus } from '@lucide/vue';
+import { Search, User, TrainFront, Plus, Users } from '@lucide/vue';
 import AddFriendModal from '../components/AddFriendModal.vue';
+import { gameStore } from '../stores/gameStore';
+
 
 const isAddModalOpen = ref(false);
 const isFabVisible = ref(true);
@@ -26,17 +28,6 @@ function handleScroll() {
   lastScrollTop = currentScrollTop;
 }
 
-const friends = [
-  { id: 1, name: 'Tom nook' },
-  { id: 2, name: 'Jason todd' },
-  { id: 3, name: 'Isabelle' },
-  { id: 4, name: 'Dick Grayson' },
-  { id: 5, name: 'Harvey' },
-  { id: 6, name: 'Bane' },
-  { id: 7, name: 'Daisy' },
-  { id: 8, name: 'Wei Wu' },
-  { id: 9, name: 'Fred' },
-];
 </script>
 
 <template>
@@ -60,63 +51,102 @@ const friends = [
       <!-- Right spacer balancing the search icon so "Friends" stays centered -->
       <div class="h-11 w-11" aria-hidden="true" />
     </header>
-
-    <!-- Scrollable Friend List -->
+<!-- 1. Logged-Out Gate (shown when gameStore.session is null) -->
     <div
-      ref="listRef"
-      class="flex-1 overflow-y-auto px-4 pt-3 pb-28 md:px-8 md:pt-5 md:pb-12"
-      @scroll.passive="handleScroll"
+      v-if="!gameStore.session"
+      class="flex flex-1 flex-col items-center justify-center px-6 pb-24 text-center"
     >
-      <ul class="mx-auto w-full max-w-xl divide-y divide-black/[0.04]">
-        <li
-          v-for="friend in friends"
-          :key="friend.id"
-          class="flex items-center justify-between gap-4 rounded-2xl py-2.5 transition-colors md:px-3 md:hover:bg-black/[0.03]"
+      <div class="flex h-16 w-16 items-center justify-center rounded-full bg-black/6 text-black opacity-75">
+        <Users class="h-8 w-8" />
+      </div>
+      <h2 class="mt-4 text-lg font-semibold text-black">Connect with Friends</h2>
+      <p class="mt-1 max-w-xs text-xs leading-relaxed text-black opacity-65">
+        Log in or create an account to add friends by handle and take Cloud Rides to visit their islands.
+      </p>
+      <div class="mt-6 flex w-full max-w-xs flex-col gap-2.5">
+        <RouterLink
+          to="/login"
+          class="w-full rounded-full bg-[#499ca1] py-3 text-center text-sm font-semibold text-white shadow-sm"
         >
-          <div class="flex min-w-0 items-center gap-4">
-            <!-- 48px Avatar Circle -->
-            <div
-              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-black/10 text-black opacity-75"
-            >
-              <User class="h-6 w-6" />
-            </div>
-
-            <!-- 16px Primary Row Label -->
-            <span class="truncate text-base font-medium text-black">
-              {{ friend.name }}
-            </span>
-          </div>
-
-          <!-- 44px Touch-Target Cloud Ride Button -->
-          <button
-            type="button"
-            :aria-label="`Visit ${friend.name}'s cloud`"
-            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/10 text-black opacity-75 transition-all duration-150 hover:bg-black/15 hover:opacity-100 active:scale-95"
-          >
-            <TrainFront class="h-5 w-5" />
-          </button>
-        </li>
-      </ul>
+          Log in
+        </RouterLink>
+        <RouterLink
+          to="/signup"
+          class="w-full rounded-full border border-black/15 bg-white py-3 text-center text-sm font-semibold text-black"
+        >
+          Create account
+        </RouterLink>
+      </div>
     </div>
 
-    <!-- Teal Add Friend FAB (56px standard FAB size, aligned with Home DecorateFab) -->
-    <button
-      type="button"
-      aria-label="Add Friend"
-      :aria-hidden="!isFabVisible"
-      :tabindex="isFabVisible ? 0 : -1"
-      class="add-fab fixed right-4 bottom-21 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#499ca1] text-white shadow-lg shadow-black/15 hover:brightness-105 active:scale-95 md:right-6 md:bottom-6"
-      :class="{ 'is-hidden': !isFabVisible }"
-      @click="isAddModalOpen = true"
-    >
-      <Plus class="h-6 w-6 stroke-[2.5]" />
-    </button>
+    <!-- 2. Signed-In Friends View (your exact list + scroll-hiding FAB) -->
+    <template v-else>
+      <!-- Scrollable Friend List -->
+      <div
+        ref="listRef"
+        class="flex-1 overflow-y-auto px-4 pt-3 pb-28 md:px-8 md:pt-5 md:pb-12"
+        @scroll.passive="handleScroll"
+      >
+        <ul v-if="gameStore.friends.length > 0" class="mx-auto w-full max-w-xl divide-y divide-black/[0.04]">
+          <li
+            v-for="friend in gameStore.friends"
+            :key="friend.id"
+            class="flex items-center justify-between gap-4 rounded-2xl py-2.5 transition-colors md:px-3 md:hover:bg-black/[0.03]"
+          >
+            <div class="flex min-w-0 items-center gap-4">
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-black/10 text-black opacity-75"
+              >
+                <User class="h-6 w-6" />
+              </div>
 
-    <!-- Extracted Pure UI Add Friend Modal -->
-    <AddFriendModal
-      :is-open="isAddModalOpen"
-      @close="isAddModalOpen = false"
-    />
+              <div class="min-w-0">
+                <p class="truncate text-base font-medium text-black">
+                  {{ friend.display_name }}
+                </p>
+                <p class="truncate text-xs text-black opacity-55">
+                  @{{ friend.handle }} · {{ friend.town_name }}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              :aria-label="`Visit ${friend.display_name}'s cloud`"
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/10 text-black opacity-75 transition-all duration-150 hover:bg-black/15 hover:opacity-100 active:scale-95"
+            >
+              <TrainFront class="h-5 w-5" />
+            </button>
+          </li>
+        </ul>
+
+        <p
+          v-else
+          class="pt-20 text-center text-sm font-medium text-black opacity-50"
+        >
+          No friends yet — tap + to add someone!
+        </p>
+      </div>
+
+      <!-- Your Exact Scroll-Hiding Teal Add Friend FAB -->
+      <button
+        type="button"
+        aria-label="Add Friend"
+        :aria-hidden="!isFabVisible"
+        :tabindex="isFabVisible ? 0 : -1"
+        class="add-fab fixed right-4 bottom-21 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#499ca1] text-white shadow-lg shadow-black/15 hover:brightness-105 active:scale-95 md:right-6 md:bottom-6"
+        :class="{ 'is-hidden': !isFabVisible }"
+        @click="isAddModalOpen = true"
+      >
+        <Plus class="h-6 w-6 stroke-[2.5]" />
+      </button>
+
+      <!-- Add Friend Modal -->
+      <AddFriendModal
+        :is-open="isAddModalOpen"
+        @close="isAddModalOpen = false"
+      />
+    </template>
   </section>
 </template>
 

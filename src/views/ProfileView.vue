@@ -19,21 +19,32 @@ import UserCard from '../components/UserCard.vue';
 const router = useRouter();
 const isCardView = ref(false);
 
-const profile = {
-  name: 'Momtook',
-  tagline: 'Tom Nook took all my savings',
-  coins: '25,000',
-  streakDays: 2,
-  todaySteps: '3,029',
-  totalKm: 15,
-  town: 'Cedar Hollow',
-  joinedOn: '21 March 2020',
-  friendCode: '1E12-CF-4B29-TK',
-  fruit: 'Orange',
-  gender: 'Male',
-  birthday: '02 Mar 2008',
-  bio: 'Hi, this is momtook',
-};
+import { computed } from 'vue';
+import { gameStore } from '../stores/gameStore';
+
+const profile = computed(() => {
+  const p = gameStore.profile || {};
+  const totalSteps = p.total_steps ?? 0;
+
+  return {
+    name: p.display_name || 'Islander',
+    handle: p.handle ? `@${p.handle}` : '@Guest',
+    tagline: p.bio || 'Walking through the clouds.',
+    coins: (p.coins ?? 250).toLocaleString(),
+    streakDays: p.active_days ?? 1,
+    todaySteps: (p.today_steps ?? 0).toLocaleString(),
+    totalKm: (totalSteps * 0.00075).toFixed(1),
+    town: p.town_name || 'Cloud Utopia',
+    joinedOn: p.created_at
+      ? new Date(p.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })
+      : 'Local Save',
+    friendCode: p.friend_code || 'CF-OFFLINE',
+    fruit: 'Orange',
+    gender: 'Traveler',
+    birthday: 'Not set',
+    bio: p.bio || 'Walking through the clouds.',
+  };
+});
 
 function handleBack() {
   if (isCardView.value) {
