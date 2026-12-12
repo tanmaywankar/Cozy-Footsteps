@@ -33,6 +33,7 @@ export const gameStore = reactive({
   friends: [],
   incomingRequests: [],
   sentRequestIds: [],
+  visitingFriend: null,
   loading: false,
   error: null,
 
@@ -271,5 +272,12 @@ export const gameStore = reactive({
       return true;
     }
     return false;
+  },
+  visitFriend(friend) {
+    this.visitingFriend = friend;
+  },
+
+  leaveVisit() {
+    this.visitingFriend = null;
   },
 });

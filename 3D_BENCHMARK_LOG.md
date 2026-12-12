@@ -87,7 +87,25 @@ Test rendering an entire Nintendo DS-style city (`Pokemon HeartGold / SoulSilver
 
 ---
 
+## Phase 5: 3DS-Style City (`Pokemon ORAS — Fortree City`) Test
+
+### Goal
+Test whether a higher-detail Nintendo 3DS map (`Pokemon Omega Ruby / Alpha Sapphire — Fortree City`) renders cleanly with `alphaMode: 'mask'` (`alphaCutoff: 0.35`, `doubleSided: true`), compare **Lighting OFF (3DS Unlit)** vs **Lighting ON (Lit PBR)**, and see if the extra 3DS geometry is worth it over NDS-style assets.
+
+### What Was Added
+- Converted `c105_00_00 (Multiple UVs).dae` (Fortree City, 21 meshes with embedded PNG textures) into `public/models/oras_fortree.glb` via headless **Blender 4.5** (centered and normalized to a 40-unit span).
+- Created `src/components/Oras3DTest.vue` with `FlatMaterial` (**Lighting OFF**) vs `Material3D` + `AmbientLight` + `DirectionalLight` (**Lighting ON**), `alphaMode: 'mask'` (`alphaCutoff: 0.35`, `doubleSided: true`), `Nearest` vs `Linear` texture filtering, `1.0x` vs `Full DPR`, and live FPS / zoom-in-meters HUD.
+
+### Phone Test Results (Redmi Note 8 Pro)
+- **Base settings (`1.0x` resolution, Unlit):** **50–60 FPS**
+- **Full DPR:** Drops into the **20s FPS**
+- **Visuals (Lighting ON vs OFF):** Adding PBR lighting made the 3DS scene look **worse**, since the baked colors/textures were already authored for unlit 3DS rendering.
+- **3DS vs NDS Conclusion:** Both 3DS and NDS styles look good unlit, but **NDS-style assets were significantly faster** (locked 60 FPS even at Full DPR + `20x` leaves) and the extra geometry/effort of 3DS-level maps did not produce a noticeably better result.
+
+---
+
 ## Key Takeaways for Cozy Footsteps
 1. **`@pixi/3d` runs at 60 FPS on mid-range Android 11 (Helio G90T)** even with **200 textured 3D models**, **Lit PBR**, and **Bloom**—provided **`view3d.resolution = 1`** (not `2.75×` full DPR).
-2. **Never use `backdrop-blur-*` CSS** on UI panels over the live 3D WebGL canvas on Android.
-3. **Skip `SsaoEffect`** on mobile (it halves FPS from 60 → 30); use **shared texture atlases** + `FlatMaterial` (or soft matte `Material3D`) + `alphaMode: 'mask'` for DS pixel-art foliage.
+2. **NDS-style low-poly + unlit `FlatMaterial` is the sweet spot:** Baked/authored colors look cleaner without dynamic PBR lighting on stylized DS/3DS textures, and NDS-complexity scenes stay locked at 60 FPS without extra asset overhead.
+3. **Never use `backdrop-blur-*` CSS** on UI panels over the live 3D WebGL canvas on Android.
+4. **Skip `SsaoEffect`** on mobile (it halves FPS from 60 → 30); use **shared texture atlases** + `FlatMaterial` + `alphaMode: 'mask'` (`alphaCutoff: 0.35`) for DS pixel-art foliage.
